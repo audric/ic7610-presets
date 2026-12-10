@@ -92,7 +92,15 @@ and compare those lines with the radio's screen before enabling it.
 
 Neither version ever keys the transmitter.
 
-## Protocol
+## Protocol and credit
 
-The network login and packet layout follow the description in the wfview
-project's source (https://wfview.org).
+The network login and packet layout follow the wfview project's source
+(https://wfview.org). Thanks to its authors for documenting Icom's protocol.
+
+## License
+
+GPL-3.0-or-later. See `LICENSE`.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE.

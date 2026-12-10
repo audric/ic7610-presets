@@ -9,6 +9,8 @@ the radio's built-in network server directly; no other software is needed.
 | `go/`         | One program with a graphical control panel shown in the web browser |
 | `powershell/` | A command-line script, with double-click `.bat` launchers for Windows |
 
+![The control panel: frequency display, one key per preset, and the radio's settings](go/screenshot.png)
+
 Presets included in both folders:
 
 | Preset    | Mode          | Transmit audio from | Compressor / NB |

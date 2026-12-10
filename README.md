@@ -99,6 +99,8 @@ The network login and packet layout follow the wfview project's source
 
 ## License
 
+Copyright (C) 2026 Audric IW1GEU
+
 GPL-3.0-or-later. See `LICENSE`.
 
 This program is distributed in the hope that it will be useful, but WITHOUT

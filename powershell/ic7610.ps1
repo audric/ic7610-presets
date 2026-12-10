@@ -12,6 +12,8 @@ Any preset name works; each is stored as <name>.json next to this script.
 Login details are in ic7610.config.json next to this script.
 Runs on Windows PowerShell 5.1 and on PowerShell 7 (Windows or Linux).
 The script never keys the transmitter.
+
+Copyright (C) 2026 Audric IW1GEU. License: GPL-3.0-or-later.
 #>
 [CmdletBinding()]
 param(

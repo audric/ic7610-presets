@@ -1,5 +1,7 @@
 // ic7610: phone / FT8 presets for the Icom IC-7610 over the LAN, with a
 // control panel shown in the web browser.
+//
+// Copyright (C) 2026 Audric IW1GEU. License: GPL-3.0-or-later.
 package main
 
 import (

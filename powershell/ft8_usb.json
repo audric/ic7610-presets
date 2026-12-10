@@ -1,0 +1,20 @@
+{
+  "preset": "ft8_usb",
+  "saved": "2026-12-10 19:51:08",
+  "radio": "IC-7610",
+  "settings": {
+    "mode": "010101",
+    "freq": "0030570300",
+    "filterBw": "34",
+    "rfPower": "0102",
+    "micGain": "0128",
+    "comp": "00",
+    "compLevel": "0128",
+    "agc": "02",
+    "nb": "00",
+    "nr": "00",
+    "modOff": "00",
+    "modData1": "03",
+    "lanLevel": "0128"
+  }
+}

@@ -1,0 +1,5 @@
+# Radio login (contains the password in plain text)
+ic7610.config.json
+# Built programs
+/ic7610
+/ic7610.exe

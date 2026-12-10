@@ -1,0 +1,20 @@
+{
+  "preset": "phone",
+  "saved": "2026-12-10 19:48:16",
+  "radio": "IC-7610",
+  "settings": {
+    "mode": "000001",
+    "freq": "0057650300",
+    "filterBw": "34",
+    "rfPower": "0102",
+    "micGain": "0128",
+    "comp": "01",
+    "compLevel": "0128",
+    "agc": "02",
+    "nb": "01",
+    "nr": "00",
+    "modOff": "00",
+    "modData1": "05",
+    "lanLevel": "0128"
+  }
+}

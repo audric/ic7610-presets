@@ -1,0 +1,8 @@
+{
+  "host": "192.168.1.100",
+  "controlPort": 50001,
+  "user": "your-network-user",
+  "password": "your-network-password",
+  "civAddress": "auto",
+  "writeMenuItems": true
+}

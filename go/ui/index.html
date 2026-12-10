@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC-7610 presets</title>
+<style>
+  :root {
+    --panel: #d5d9dc;      /* brushed front panel */
+    --panel-edge: #b3babf;
+    --ink: #1d2327;
+    --ink-soft: #55606a;
+    --lcd: #0c2b36;        /* display glass */
+    --lcd-ink: #c9f2ef;
+    --lcd-dim: #6fa3a8;
+    --lit: #f0a51e;        /* a key that is switched in */
+    --key: #f3f5f6;
+    --bad: #b3261e;
+    --good: #1f6f4a;
+    --font: Bahnschrift, "DIN Alternate", "Roboto Condensed", "DejaVu Sans Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--panel); }
+  body {
+    margin: 0 auto; padding: 28px 20px 48px; max-width: 760px;
+    font: 17px/1.45 var(--font); color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  h1 { font-size: 19px; font-weight: 600; margin: 0 0 14px; letter-spacing: .01em; }
+  h2 { font-size: 17px; font-weight: 600; margin: 34px 0 10px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .55; }
+  :focus-visible { outline: 3px solid #1769c2; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* The display: what the radio is doing now */
+  .lcd {
+    background: var(--lcd); color: var(--lcd-ink);
+    border-radius: 6px; padding: 20px 24px 18px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,.55), 0 1px 0 #fff;
+  }
+  .lcd .freq { font-size: clamp(44px, 12vw, 84px); line-height: 1; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+  .lcd .freq small { font-size: .3em; font-weight: 400; color: var(--lcd-dim); margin-left: .35em; letter-spacing: 0; }
+  .lcd .line { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-top: 14px; font-size: 19px; }
+  .lcd .line span b { font-weight: 600; }
+  .lcd .line .k { color: var(--lcd-dim); margin-right: .4em; }
+  .lcd.off .freq, .lcd.off .line { color: var(--lcd-dim); }
+
+  .notice { margin: 14px 0 0; padding: 10px 14px; border-left: 5px solid var(--ink-soft); background: rgba(255,255,255,.55); }
+  .notice.bad { border-color: var(--bad); color: #6d130e; }
+  .notice.good { border-color: var(--good); }
+
+  /* Preset keys */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .preset { display: flex; flex-direction: column; }
+  .key {
+    text-align: left; padding: 14px 16px 12px; min-height: 104px;
+    background: var(--key); border: 1px solid var(--panel-edge); border-bottom-width: 4px; border-radius: 6px;
+    position: relative;
+  }
+  .key:not(:disabled):hover { background: #fff; }
+  .key:not(:disabled):active { border-bottom-width: 1px; margin-top: 3px; min-height: 101px; }
+  .key .name { display: block; font-size: 24px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+  .key .what { display: block; color: var(--ink-soft); margin-top: 6px; }
+  .key .lamp { position: absolute; top: 14px; right: 14px; width: 14px; height: 14px; border-radius: 50%; background: #b9c0c5; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+  .key.on { border-color: #b97a08; background: #fff8e8; }
+  .key.on .lamp { background: var(--lit); box-shadow: 0 0 10px var(--lit); }
+  .key.on .what::after { content: "In use"; display: block; color: #8a5a00; font-weight: 600; }
+  .quiet { background: none; border: 0; padding: 6px 2px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; text-align: left; font-size: 15px; }
+  .quiet:not(:disabled):hover { color: var(--ink); }
+  .quiet.armed { color: var(--bad); font-weight: 600; }
+
+  .opts { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+  label.check { display: inline-flex; gap: 8px; align-items: center; }
+  input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--ink); }
+
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 3px; font-size: 15px; color: var(--ink-soft); }
+  .field input { color: var(--ink); font-size: 17px; padding: 8px 10px; border: 1px solid var(--panel-edge); border-radius: 4px; background: #fff; width: 210px; max-width: 100%; }
+  .btn { padding: 8px 16px; background: var(--ink); color: #fff; border: 0; border-radius: 4px; }
+  .btn.plain { background: var(--key); color: var(--ink); border: 1px solid var(--panel-edge); }
+
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 6px 10px 6px 0; border-top: 1px solid var(--panel-edge); vertical-align: top; }
+  td:first-child { color: var(--ink-soft); width: 46%; }
+  tr.changed td:last-child { font-weight: 600; }
+  tr.changed td:last-child::after { content: "  changed"; color: var(--good); font-weight: 600; }
+  tr.failed td:last-child, tr.unread td:last-child { color: var(--bad); }
+  td .note { display: block; font-size: 15px; font-weight: 400; }
+
+  footer { margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--panel-edge); display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; color: var(--ink-soft); font-size: 15px; }
+  footer .grow { flex: 1 1 200px; }
+  .busy::before { content: ""; display: inline-block; width: .8em; height: .8em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .busy::before { animation: none; } }
+</style>
+</head>
+<body>
+<h1>IC-7610 presets</h1>
+
+<section class="lcd off" id="lcd" aria-live="polite">
+  <div class="freq" id="freq">-.---.---<small>Hz</small></div>
+  <div class="line">
+    <span><span class="k">Mode</span><b id="mode">-</b></span>
+    <span><span class="k">Filter</span><b id="filter">-</b></span>
+    <span><span class="k">Transmit audio from</span><b id="audio">-</b></span>
+  </div>
+</section>
+<p class="notice" id="notice" role="status" hidden></p>
+
+<section id="login" hidden>
+  <h2>Radio login</h2>
+  <p>The address, user name and password set on the radio under SET &gt; Network.</p>
+  <form class="row" id="loginForm">
+    <label class="field">Radio IP address <input id="host" autocomplete="off" required placeholder="192.168.1.100"></label>
+    <label class="field">Network user name <input id="user" autocomplete="off" required></label>
+    <label class="field">Network password <input id="password" type="password" autocomplete="off"></label>
+    <button class="btn" type="submit">Save login</button>
+    <button class="btn plain" type="button" id="loginCancel" hidden>Cancel</button>
+  </form>
+  <p id="loginHint" hidden>Leave the password empty to keep the stored one. It is kept as plain text in ic7610.config.json next to the program.</p>
+</section>
+
+<section id="main" hidden>
+  <h2>Set the radio for</h2>
+  <div class="keys" id="keys"></div>
+  <p id="noPresets" hidden>No presets yet. Set the radio up by hand, then save it below under a name such as phone.</p>
+  <div class="opts">
+    <label class="check"><input type="checkbox" id="withFreq"> Also go to the preset's frequency</label>
+    <button class="btn plain" id="reread" type="button">Read the radio again</button>
+  </div>
+
+  <h2>Save the radio's current settings as a new preset</h2>
+  <form class="row" id="newForm">
+    <label class="field">Preset name <input id="newName" autocomplete="off" pattern="[A-Za-z0-9_\-]+" maxlength="40" placeholder="ft8_20m" required></label>
+    <button class="btn" type="submit">Save preset</button>
+  </form>
+
+  <h2>Radio settings now</h2>
+  <table id="values"><tbody></tbody></table>
+</section>
+
+<footer>
+  <span class="grow" id="who"></span>
+  <button class="quiet" id="editLogin" type="button">Change login</button>
+  <button class="quiet" id="quit" type="button">Quit</button>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let busy = false, state = null, armed = null;
+
+function notice(text, kind) {
+  const n = $('notice');
+  n.hidden = !text; n.textContent = text || ''; n.className = 'notice' + (kind ? ' ' + kind : '');
+}
+function setBusy(on, text) {
+  busy = on;
+  document.querySelectorAll('button, input').forEach(e => e.disabled = on);
+  if (on) { notice(text || 'Talking to the radio...'); $('notice').classList.add('busy'); }
+}
+async function call(path, body) {
+  const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+  try { return await (await fetch(path, opt)).json(); }
+  catch (e) { return { ok: false, error: 'The program is no longer running. Start it again.', gone: true }; }
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function render(s, keepValues) {
+  state = s;
+  $('who').textContent = s.configured ? (s.radio || 'Radio') + ' at ' + s.host + ', user ' + s.user : '';
+  $('editLogin').hidden = !s.configured;
+  if (!s.configured) { showLogin(false); return; }
+  $('main').hidden = false;
+
+  if (s.read) {
+    $('lcd').classList.remove('off');
+    $('freq').firstChild.textContent = s.freq || '-.---.---';
+    $('mode').textContent = s.mode || '-';
+    $('filter').textContent = s.filter || '-';
+    $('audio').textContent = s.audio || '-';
+  } else if (!keepValues) {
+    $('lcd').classList.add('off');
+  }
+
+  const keys = $('keys'); keys.textContent = '';
+  for (const p of s.presets) {
+    const box = el('div', 'preset');
+    const k = el('button', 'key' + (p.active ? ' on' : ''));
+    k.type = 'button';
+    k.append(el('span', 'lamp'), el('span', 'name', p.name),
+      el('span', 'what', [p.mode, p.audio && 'audio from ' + p.audio].filter(Boolean).join(', ')));
+    k.setAttribute('aria-pressed', p.active ? 'true' : 'false');
+    k.onclick = () => act('/api/load', { name: p.name, freq: $('withFreq').checked }, 'Setting the radio for ' + p.name + '...');
+    const sv = el('button', 'quiet', 'Save current radio settings as ' + p.name);
+    sv.type = 'button';
+    sv.onclick = () => {
+      if (armed !== sv) {
+        if (armed) disarm();
+        armed = sv; sv.classList.add('armed'); sv.textContent = 'Click again to replace ' + p.name;
+        sv.timer = setTimeout(disarm, 5000);
+        return;
+      }
+      disarm();
+      act('/api/save', { name: p.name }, 'Saving ' + p.name + '...');
+    };
+    sv.dataset.name = p.name;
+    box.append(k, sv); keys.append(box);
+  }
+  $('noPresets').hidden = s.presets.length > 0;
+
+  if (s.read || !keepValues) {
+    const tb = $('values').tBodies[0]; tb.textContent = '';
+    for (const v of s.values) {
+      const tr = el('tr', v.state || '');
+      const td = el('td', '', v.text);
+      if (v.note) td.append(el('span', 'note', v.note));
+      tr.append(el('td', '', v.label), td); tb.append(tr);
+    }
+    if (!s.values.length) { const tr = el('tr'); const td = el('td', '', 'Not read yet.'); td.colSpan = 2; tr.append(td); tb.append(tr); }
+  }
+}
+function disarm() {
+  if (!armed) return;
+  clearTimeout(armed.timer); armed.classList.remove('armed');
+  armed.textContent = 'Save current radio settings as ' + armed.dataset.name; armed = null;
+}
+
+async function act(path, body, text) {
+  if (busy) return;
+  setBusy(true, text);
+  const s = await call(path, body);
+  setBusy(false);
+  if (s.gone) { notice(s.error, 'bad'); return; }
+  render(s, !s.read);
+  if (s.error) notice(s.error, 'bad');
+  else notice(s.message || '', s.message ? 'good' : '');
+}
+
+function showLogin(editing) {
+  $('login').hidden = false; $('main').hidden = editing ? $('main').hidden : true;
+  $('host').value = state && state.host || ''; $('user').value = state && state.user || ''; $('password').value = '';
+  $('password').required = !editing; $('loginCancel').hidden = !editing; $('loginHint').hidden = !editing;
+  $('host').focus();
+}
+$('editLogin').onclick = () => showLogin(true);
+$('loginCancel').onclick = () => { $('login').hidden = true; };
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  const s = await call('/api/config', { host: $('host').value, user: $('user').value, password: $('password').value });
+  if (!s.ok) { notice(s.error, 'bad'); return; }
+  $('login').hidden = true; render(s);
+  act('/api/read', {}, 'Reading the radio...');
+};
+$('newForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('newName').value.trim();
+  if (state && state.presets.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    notice('There is already a preset called ' + name + '. Use its own save link to replace it.', 'bad'); return;
+  }
+  act('/api/save', { name }, 'Saving ' + name + '...').then(() => { $('newName').value = ''; });
+};
+$('reread').onclick = () => act('/api/read', {}, 'Reading the radio...');
+$('quit').onclick = async () => {
+  await call('/api/quit', {});
+  document.body.textContent = ''; document.body.append(el('h1', '', 'IC-7610 presets closed. You can close this tab.'));
+};
+
+(async () => {
+  new EventSource('/api/alive');   // keeps the program running while this page is open
+  const s = await call('/api/state');
+  if (s.gone) { notice(s.error, 'bad'); return; }
+  render(s);
+  if (s.configured) act('/api/read', {}, 'Reading the radio...');
+})();
+</script>
+</body>
+</html>
